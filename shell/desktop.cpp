@@ -546,6 +546,26 @@ bool fsr1_is_enabled() {
     return true;
 }
 
+extern "C" void ps4kit_set_fsr_sharpness(float s);
+float fsr1_get_sharpness() {
+    FILE *f = std::fopen("/data/WinePS4/fsr1.sharp", "rb");
+    if (f) {
+        char buf[32]{};
+        if (std::fgets(buf, sizeof(buf), f)) {
+            std::fclose(f);
+            float v = std::strtof(buf, nullptr);
+            if (v >= 0.0f && v <= 2.0f) return v;
+        } else std::fclose(f);
+    }
+    return 1.0f;
+}
+void cycle_fsr1_sharpness() {
+    float cur = fsr1_get_sharpness();
+    float nxt = (cur < 0.75f) ? 1.0f : (cur < 1.25f) ? 1.5f : (cur < 1.75f) ? 2.0f : 0.5f;
+    FILE *f = std::fopen("/data/WinePS4/fsr1.sharp", "wb");
+    if (f) { std::fprintf(f, "%.1f\n", nxt); std::fclose(f); }
+    ps4kit_set_fsr_sharpness(nxt);
+}
 extern "C" void ps4kit_set_fsr_enabled(int on);
 void set_fsr1_enabled(bool on) {
     if (on) {
@@ -10587,6 +10607,8 @@ std::vector<QuickItem> quick_items() {
     items.push_back({"Frame counter", "counter", true, frame_counter ? "On" : "Off", frame_counter});
     const bool fsr_on = fsr1_is_enabled();
     items.push_back({"AMD FSR 1.0", "fsr1", true, fsr_on ? "On" : "Off", fsr_on});
+    char s_lbl[16]; std::snprintf(s_lbl, sizeof(s_lbl), "%.1f", fsr1_get_sharpness());
+    items.push_back({"FSR Sharpness", "fsr_sharp", fsr_on, s_lbl, fsr_on});
     items.push_back({asks("restart") ? "Restart WinePS4?" : "Restart WinePS4", "restart"});
     items.push_back({asks("exit") ? "Exit to PS4 menu?" : "Exit to PS4 menu", "exit"});
     return items;
@@ -10675,6 +10697,9 @@ void quick_pick(const QuickItem &it, double t) {
     } else if (a == "fsr1") {
         qmenu.confirm.clear();
         set_fsr1_enabled(!fsr1_is_enabled());
+    } else if (a == "fsr_sharp") {
+        qmenu.confirm.clear();
+        cycle_fsr1_sharpness();
     } else if (a == "library") {
         close_quick();
         show_library(true);

@@ -2666,6 +2666,24 @@ static void program_profile( const char *image )
     if (getenv( "RADV_PS4_COMPUTE_UPLOAD" ))
         logf_( "wineps4: process %d: %s: RADV_PS4_COMPUTE_UPLOAD=%s\n",
                (int)getpid(), name, getenv( "RADV_PS4_COMPUTE_UPLOAD" ) );
+    /* v01.74: PS4 1 GiB RAM ve Jaguar CPU icin otomatik DXVK bellek/derleyici optimizasyonu */
+    {
+        const char *tune = getenv( "WINEPS4_DXVK_TUNING" );
+        if (!tune || strcmp( tune, "0" ))
+        {
+            const char *cur = getenv( "DXVK_CONFIG" );
+            char tbuf[512];
+            size_t tlen = 0;
+            if (cur && *cur)
+                tlen += (size_t)snprintf( tbuf + tlen, sizeof(tbuf) - tlen, "%s; ", cur );
+            if (!cur || !strstr( cur, "dxvk.maxChunkSize" ))
+                tlen += (size_t)snprintf( tbuf + tlen, sizeof(tbuf) - tlen, "dxvk.maxChunkSize = 16; " );
+            if (!cur || !strstr( cur, "dxvk.numCompilerThreads" ))
+                tlen += (size_t)snprintf( tbuf + tlen, sizeof(tbuf) - tlen, "dxvk.numCompilerThreads = 2; " );
+            if (tlen > 0 && tlen < sizeof(tbuf))
+                own_env( "DXVK_CONFIG", tbuf );
+        }
+    }
     logf_( "wineps4: process %d: %s: per-game settings from %s (%d)%s%s\n", (int)getpid(), name, path, count,
            dxvk[0] ? ", DXVK_CONFIG=" : "", dxvk );
 }
