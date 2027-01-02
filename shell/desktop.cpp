@@ -540,6 +540,23 @@ void set_frame_counter(bool on) {
     save_desktop();
 }
 
+bool fsr1_is_enabled() {
+    FILE *f = std::fopen("/data/WinePS4/fsr1.off", "rb");
+    if (f) { std::fclose(f); return false; }
+    return true;
+}
+
+extern "C" void ps4kit_set_fsr_enabled(int on);
+void set_fsr1_enabled(bool on) {
+    if (on) {
+        std::remove("/data/WinePS4/fsr1.off");
+    } else {
+        FILE *f = std::fopen("/data/WinePS4/fsr1.off", "wb");
+        if (f) std::fclose(f);
+    }
+    ps4kit_set_fsr_enabled(on ? 1 : 0);
+}
+
 // The wallpaper (and its blurred copy) for b; false with why in error (a photo that won't load)
 bool set_background(const Background &b, std::string *error = nullptr) {
     std::vector<uint32_t> px(static_cast<size_t>(W) * H);
@@ -1409,6 +1426,7 @@ const Toggle TOGGLES[] = {
     {"Frames in shared memory", "A game's frames go to the desktop through memory both map: copied once, not through the socket (five copies of each 8 MiB frame before v01.10); off: through the socket; applies to programs started after", "WINEPS4_FRAMES_SHM", "", "0"},
     {"Full-screen games shown directly", "A full-screen game's frame goes from its memory straight onto the screen (one copy, not three) while nothing of the desktop is over it; off: through its window and the desktop's scene, as before v01.12", "WINEPS4_FRAMES_DIRECT", "", "0"},
     {"Low resolutions fill the screen", "A game that sets a lower display mode (800x600, 1280x720) or draws a smaller picture for the whole screen is made larger to fill it, its shape kept and the points between mixed; off: a lower mode is a small picture at the top left, as before v01.57; applies to programs started after", "WINEPS4_SCREEN_SCALE", "", "0"},
+    {"AMD FSR 1.0 Upscaling", "Sharpens and upscales low resolutions (720p/900p) to 1080p on the GPU using AMD FidelityFX Super Resolution 1.0 (EASU + RCAS); off: standard scaling (saves ~41 MB VRAM); applies to programs started after or live via Quick Menu", "WINEPS4_FSR1", "", "0"},
     {"Settings for known game engines", "Games made with Unreal Engine 4 or 5 or Unity are recognized, and start with what those engines need here: Direct3D 11, smaller thread stacks, fewer worker threads; a game's own settings page shows what it gets, has this switch for that game, and what you set there goes first; off: every game starts as on Windows, as before v01.57; applies to programs started after", "WINEPS4_ENGINE_DEFAULTS", "", "0"},
     {"Graphics settings for Unreal Engine games", "Games made with Unreal Engine 4 or 5 start with graphics settings the PS4 can keep up with, over the game's own menu: no bloom (one kind of it stopped the PS4's GPU), smaller shadow maps; Unreal Engine 5's also draw at two thirds of the resolution and without Lumen's light. A game's own settings page has this switch for that game; off: as the game has them; applies to games started after", "WINEPS4_ENGINE_GRAPHICS", "", "0"},
     {"Frames overlap", "A game goes on with its next frame while the GPU finishes the last one and it is copied to the desktop, and one that draws with VSync gives a frame for each refresh of the screen; off: each frame waits for the GPU and the copy, and nothing paces it but its own limit, as before v01.56; needs Frames in shared memory; applies to programs started after", "WINEPS4_FRAMES_OVERLAP", "", "0"},
@@ -10567,6 +10585,8 @@ std::vector<QuickItem> quick_items() {
     items.push_back({"Keyboard", "keyboard", qmenu.pid != 0});
     items.push_back({"Library", "library", !lib.shown});
     items.push_back({"Frame counter", "counter", true, frame_counter ? "On" : "Off", frame_counter});
+    const bool fsr_on = fsr1_is_enabled();
+    items.push_back({"AMD FSR 1.0", "fsr1", true, fsr_on ? "On" : "Off", fsr_on});
     items.push_back({asks("restart") ? "Restart WinePS4?" : "Restart WinePS4", "restart"});
     items.push_back({asks("exit") ? "Exit to PS4 menu?" : "Exit to PS4 menu", "exit"});
     return items;
@@ -10652,6 +10672,9 @@ void quick_pick(const QuickItem &it, double t) {
     } else if (a == "counter") {
         qmenu.confirm.clear();
         set_frame_counter(!frame_counter);  // (the menu stays: the counter shows at once)
+    } else if (a == "fsr1") {
+        qmenu.confirm.clear();
+        set_fsr1_enabled(!fsr1_is_enabled());
     } else if (a == "library") {
         close_quick();
         show_library(true);

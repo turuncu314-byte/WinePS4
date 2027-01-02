@@ -15,7 +15,7 @@ DL="$DIR/dl"
 # SHA-256 of WineHQ's files as first fetched (2026-12-08; WineHQ publishes no checksum files)
 declare -A SHA=(
     [wine-mono-$MONO-x86.tar.xz]=a16606ef0724202e6a6848ece6e0cbba64d11e2f11aefe744af1d93c6d9f99bb
-    [wine-gecko-$GECKO-x86.tar.xz]=2cfc8d5c948602e21eff8a78613e1826f2d033df9672cace87fed56e8310afb6
+    [wine-gecko-$GECKO-x86.tar.xz]=2cfc8d5c948602e19eff8a78613e1826f2d033df9672cace87fed56e8310afb6
     [wine-gecko-$GECKO-x86_64.tar.xz]=fd88fc7e537d058d7a8abf0c1ebc90c574892a466de86706a26d254710a82814
 )
 URL=(

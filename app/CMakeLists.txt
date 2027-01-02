@@ -240,7 +240,7 @@ ps4_kit_app(wineps4)
 set(WINEPS4_MESA_GL $ENV{HOME}/wineps4-build/build/mesa-gl CACHE PATH "WinePS4's Mesa build with OpenGL")
 set(WINEPS4_MESA_GL_SRC $ENV{HOME}/wineps4-build/src/mesa-gl CACHE PATH "its source")
 set(WINEPS4_RADV_LIBS src/amd/vulkan/libvulkan_radeon.a src/amd/common/libamd_common.a src/amd/compiler/libaco.a
-    src/amd/addrlib/libaddrlib.a src/compiler/spirv/libvtn.a src/compiler/nir/libnir.a src/compiler/libcompiler.a
+    src/amd/addrlib/libaddrlib.a  src/compiler/nir/libnir.a src/compiler/libcompiler.a
     src/util/libxmlconfig.a src/util/libmesa_util.a src/util/libmesa_util_simd.a src/util/libmesa_util_clflush.a
     src/util/libmesa_util_clflushopt.a src/util/libparson.a src/util/blake3/libblake3.a src/c11/impl/libmesa_util_c11.a)
 set(WINEPS4_GL_LIBS src/egl/libEGL.a src/gallium/targets/dri/libgallium-26.0.8.a src/gallium/drivers/zink/libzink.a

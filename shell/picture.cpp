@@ -102,6 +102,7 @@ bool from_ffmpeg(const std::string &path, Picture &out, std::string &error) {
 
     // the streams to decode: a HEIC grid's tiles, else the best video stream
     std::vector<int> wanted;
+#if LIBAVFORMAT_VERSION_MAJOR >= 61
     const AVStreamGroupTileGrid *grid = nullptr;
     const AVStreamGroup *grid_group = nullptr;
     for (unsigned g = 0; g < fmt->nb_stream_groups; g++) {
@@ -115,6 +116,9 @@ bool from_ffmpeg(const std::string &path, Picture &out, std::string &error) {
         }
     }
     if (!grid) {
+#else
+    if (true) {
+#endif
         const int best = av_find_best_stream(fmt, AVMEDIA_TYPE_VIDEO, -1, -1, nullptr, 0);
         if (best < 0) {
             error = "no picture in it";
@@ -161,6 +165,7 @@ bool from_ffmpeg(const std::string &path, Picture &out, std::string &error) {
     av_packet_free(&pkt);
 
     bool ok = false;
+#if LIBAVFORMAT_VERSION_MAJOR >= 61
     if (grid) {
         const long long pixels = static_cast<long long>(grid->coded_width) * grid->coded_height;
         if (pixels > 0 && pixels <= MAX_PIXELS) {
@@ -182,7 +187,9 @@ bool from_ffmpeg(const std::string &path, Picture &out, std::string &error) {
                             static_cast<size_t>(w) * 4);
             ok = true;
         }
-    } else if (dec[wanted[0]].done) {
+    } else
+#endif
+    if (dec[wanted[0]].done) {
         const AVFrame *f = dec[wanted[0]].frame;
         if (static_cast<long long>(f->width) * f->height <= MAX_PIXELS) {
             out.width = f->width;

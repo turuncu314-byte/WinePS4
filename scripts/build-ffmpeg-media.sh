@@ -9,7 +9,7 @@
 #    MP3/AAC/H.264, WAV) and parsers; swscale and swresample for the formats programs ask for. Nothing else: the PS4's
 #    app memory is tight (every decoder listed is linked in, in every program process).
 # scripts/ffmpeg-media.patch: only float transforms up to 131072 points in libavutil's tx (all these decoders use);
-# FFmpeg's double/int32 lists and 2^18..2^21 tables were 16 MiB of zero-filled data (bss) in every process.
+# FFmpeg's double/int32 lists and 2^18..2^19 tables were 16 MiB of zero-filled data (bss) in every process.
 # Source: FFmpeg 7.1.1 from the RPCS3 port's tree, never changed: a hard-linked copy with the patched files replaced.
 # ps4-kit's toolchain (toolchain/bin/ps4-cc). Run in WSL. (no zlib: the PNG decoder is left out, stb reads PNG)
 set -euo pipefail
@@ -36,8 +36,8 @@ rm -rf "$B"
 mkdir -p "$B"
 cd "$B"
 "$SRC/configure" --prefix="$OUT" --enable-cross-compile --target-os=freebsd --arch=x86_64 --cpu=btver2 \
-    --cc="$TC/ps4-cc" --cxx="$TC/ps4-c++" --ld="$TC/ps4-cc" --ar=llvm-ar-21 --ranlib=llvm-ranlib-21 --nm=llvm-nm-21 \
-    --strip=llvm-strip-21 --pkg-config=false --enable-static --disable-shared --enable-pic --disable-programs \
+    --cc="$TC/ps4-cc" --cxx="$TC/ps4-c++" --ld="$TC/ps4-cc" --ar=llvm-ar-19 --ranlib=llvm-ranlib-19 --nm=llvm-nm-19 \
+    --strip=llvm-strip-19 --pkg-config=false --enable-static --disable-shared --enable-pic --disable-programs \
     --disable-doc --disable-network --disable-autodetect --disable-iconv --x86asmexe=nasm --disable-debug \
     --disable-everything --enable-avcodec --enable-avformat --enable-avutil --enable-swscale --enable-swresample \
     --disable-avdevice --disable-avfilter \

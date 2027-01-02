@@ -2286,8 +2286,18 @@ static void gpu_environment( const char *image )
      * device through Kopper (OrbisWeb's Mesa patch); EGL says how its start went (Settings > Diagnostics >
      * Vulkan log: debug lines, else warnings) and Zink when its guards catch a freed buffer */
     setenv( "MESA_LOADER_DRIVER_OVERRIDE", "zink", 0 );
-    setenv( "EGL_LOG_LEVEL", gl_log && !strcmp( gl_log, "0" ) ? "warning" : "info", 0 );
-    setenv( "WISP_ZINK_LOG", gl_log && !strcmp( gl_log, "0" ) ? "0" : "1", 0 );
+    setenv( "EGL_LOG_LEVEL", gl_log && !strcmp( gl_log, "1" ) ? "info" : "warning", 0 );
+    setenv( "WISP_ZINK_LOG", gl_log && !strcmp( gl_log, "1" ) ? "1" : "0", 0 );
+
+    /* AMD FSR 1.0 kontrolu (WINEPS4_FSR1=0/1, WINEPS4_FSR1_SHARPNESS=0.0..2.0) */
+    {
+        extern void ps4kit_set_fsr_enabled( int on );
+        extern void ps4kit_set_fsr_sharpness( float s );
+        const char *fsr = getenv( "WINEPS4_FSR1" );
+        const char *sharp = getenv( "WINEPS4_FSR1_SHARPNESS" );
+        ps4kit_set_fsr_enabled( (fsr && !strcmp( fsr, "0" )) ? 0 : 1 );
+        if (sharp && *sharp) ps4kit_set_fsr_sharpness( (float)atof( sharp ) );
+    }
 }
 
 /* Chromium's browsers (Steam's web helper among them) are told of the app's free memory less 1 GiB

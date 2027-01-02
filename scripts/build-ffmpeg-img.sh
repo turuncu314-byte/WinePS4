@@ -11,8 +11,8 @@ B="$HOME/wineps4-build/ffmpeg-img-build"
 mkdir -p "$B"
 cd "$B"
 "$SRC/configure" --prefix="$OUT" --enable-cross-compile --target-os=freebsd --arch=x86_64 --cpu=btver2 \
-    --cc="$TC/ps4-cc" --cxx="$TC/ps4-c++" --ld="$TC/ps4-cc" --ar=llvm-ar-21 --ranlib=llvm-ranlib-21 --nm=llvm-nm-21 \
-    --strip=llvm-strip-21 --pkg-config=false --enable-static --disable-shared --enable-pic --disable-programs \
+    --cc="$TC/ps4-cc" --cxx="$TC/ps4-c++" --ld="$TC/ps4-cc" --ar=llvm-ar-19 --ranlib=llvm-ranlib-19 --nm=llvm-nm-19 \
+    --strip=llvm-strip-19 --pkg-config=false --enable-static --disable-shared --enable-pic --disable-programs \
     --disable-doc --disable-network --disable-autodetect --disable-iconv --x86asmexe=nasm --disable-debug \
     --disable-everything --enable-avcodec --enable-avformat --enable-avutil --enable-swscale --disable-swresample \
     --disable-avdevice --disable-avfilter \
