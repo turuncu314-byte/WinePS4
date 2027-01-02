@@ -240,7 +240,7 @@ ps4_kit_app(wineps4)
 set(WINEPS4_MESA_GL $ENV{HOME}/wineps4-build/build/mesa-gl CACHE PATH "WinePS4's Mesa build with OpenGL")
 set(WINEPS4_MESA_GL_SRC $ENV{HOME}/wineps4-build/src/mesa-gl CACHE PATH "its source")
 set(WINEPS4_RADV_LIBS src/amd/vulkan/libvulkan_radeon.a src/amd/common/libamd_common.a src/amd/compiler/libaco.a
-    src/amd/addrlib/libaddrlib.a  src/compiler/nir/libnir.a src/compiler/libcompiler.a
+    src/amd/addrlib/libaddrlib.a  src/compiler/spirv/libvtn.a src/compiler/nir/libnir.a src/compiler/libcompiler.a
     src/util/libxmlconfig.a src/util/libmesa_util.a src/util/libmesa_util_simd.a src/util/libmesa_util_clflush.a
     src/util/libmesa_util_clflushopt.a src/util/libparson.a src/util/blake3/libblake3.a src/c11/impl/libmesa_util_c11.a)
 set(WINEPS4_GL_LIBS src/egl/libEGL.a src/gallium/targets/dri/libgallium-26.0.8.a src/gallium/drivers/zink/libzink.a
@@ -253,7 +253,7 @@ list(TRANSFORM WINEPS4_RADV_LIBS PREPEND "${WINEPS4_MESA_GL}/")
 list(TRANSFORM WINEPS4_GL_LIBS PREPEND "${WINEPS4_MESA_GL}/")
 target_sources(wineps4 PRIVATE ${PS4_KIT_DIR}/gpu/ps4_vk_wsi.cpp ${PORT}/ps4_gl.c)
 target_include_directories(wineps4 PRIVATE ${PS4_KIT_DIR}/gpu ${WINEPS4_MESA_GL_SRC}/include)
-target_link_libraries(wineps4 PRIVATE --whole-archive ${WINEPS4_RADV_LIBS} ${WINEPS4_GL_LIBS} --no-whole-archive
+target_link_libraries(wineps4 PRIVATE -Wl,--whole-archive ${WINEPS4_RADV_LIBS} ${WINEPS4_GL_LIBS} -Wl,--no-whole-archive
     ${WINEPS4_MESA_GL}/src/vulkan/util/libvulkan_util.a ${WINEPS4_MESA_GL}/src/vulkan/runtime/libvulkan_lite_runtime.a
     ${PS4_SYSROOT}/lib/libz.a -lSceVideoOut -lSceSystemService)
 
