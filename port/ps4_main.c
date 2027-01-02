@@ -2897,6 +2897,13 @@ static void program_fixes( const char *image )
         { "speed2.exe", "WINEPS4_CPU_COUNT", "1" },        /* Need for Speed Underground 2: hangs with more */
         { "t6mp.exe", "WINE_HEAP_DELAY_FREE", "1" },       /* Black Ops II's multiplayer and zombies use freed memory */
         { "t6zm.exe", "WINE_HEAP_DELAY_FREE", "1" },
+        /* ENSLAVED: Odyssey to the West (32-bit UE3 / C++/CLI mixed-mode):
+         * Keep 32-bit address space under 2 GiB (0x7FFFFFFF) to prevent signed 32-bit pointer overflow to 0xFFFFFFFF
+         * in ManagedGuardedMain IJW thunks, and stabilize Wine Mono WoW64 GC/heap behavior. */
+        { "Enslaved.exe", "WINEPS4_LARGE_ADDRESS_AWARE", "0" },
+        { "Enslaved.exe", "WINE_HEAP_DELAY_FREE", "1" },
+        { "Enslaved.exe", "MONO_THREADS_SUSPEND", "coop" },
+        { "Enslaved.exe", "MONO_GC_PARAMS", "nursery-size=4m" },
     };
     const char *on = getenv( "WINEPS4_GAME_FIXES" ), *base = image, *p;
     unsigned int i;
@@ -2911,6 +2918,48 @@ static void program_fixes( const char *image )
         own_env( known[i].name, known[i].value );
         logf_( "wineps4: process %d: %s: %s=%s (known to need it; its settings say nothing about it)\n", (int)getpid(), base,
                known[i].name, known[i].value );
+    }
+    /* Genel 32-bit C++/CLI (.NET mscoree.dll) mixed-mode korumasi */
+    if (image && strcasecmp( base, "Enslaved.exe" ))
+    {
+        FILE *ef = fopen( image, "rb" );
+        if (ef)
+        {
+            unsigned char hdr[4096];
+            size_t nr = fread( hdr, 1, sizeof(hdr), ef );
+            fclose( ef );
+            if (nr > 0x100 && hdr[0] == 'M' && hdr[1] == 'Z')
+            {
+                unsigned int pe_off = *(unsigned int *)(hdr + 0x3c);
+                if (pe_off + 0x18 < nr && *(unsigned short *)(hdr + pe_off + 4) == 0x014c) /* 32-bit x86 PE */
+                {
+                    /* COM Descriptor (CLR/.NET header) DataDirectory[14] kontrolu */
+                    unsigned int com_rva = (pe_off + 0x78 + 14 * 8 + 4 <= nr) ? *(unsigned int *)(hdr + pe_off + 0x78 + 14 * 8) : 0;
+                    if (com_rva != 0)
+                    {
+                        if (!getenv( "WINEPS4_LARGE_ADDRESS_AWARE" )) own_env( "WINEPS4_LARGE_ADDRESS_AWARE", "0" );
+                        if (!getenv( "MONO_THREADS_SUSPEND" )) own_env( "MONO_THREADS_SUSPEND", "coop" );
+                        logf_( "wineps4: process %d: %s: 32-bit C++/CLI mixed-mode PE detected, enforcing 2 GiB VA limit & coop Mono GC\n",
+                               (int)getpid(), base );
+                    }
+                }
+            }
+        }
+    }
+    /* Evrensel PS4 DXVK RAM & Jaguar CPU optimizasyonu (profil .ini olmasa bile) */
+    {
+        const char *tune = getenv( "WINEPS4_DXVK_TUNING" );
+        if (!tune || strcmp( tune, "0" ))
+        {
+            const char *cur = getenv( "DXVK_CONFIG" );
+            if (!cur || (!strstr( cur, "dxvk.maxChunkSize" ) && !strstr( cur, "dxvk.numCompilerThreads" )))
+            {
+                char tbuf[512];
+                snprintf( tbuf, sizeof(tbuf), "%s%sdxvk.maxChunkSize = 16; dxvk.numCompilerThreads = 2",
+                          (cur && *cur) ? cur : "", (cur && *cur) ? "; " : "" );
+                own_env( "DXVK_CONFIG", tbuf );
+            }
+        }
     }
 }
 
